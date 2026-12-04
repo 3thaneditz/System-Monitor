@@ -20,11 +20,17 @@ mainFrame.grid(row=0, column=1, padx=20, pady=20, sticky="nsew")
 #funcs
 
 CPU_Percent = ctk.DoubleVar(value=0)
+Memory_Percent = ctk.DoubleVar(value=0)
 
 def stat_loop():
     raw_cpu = psutil.cpu_percent(interval=None)
     CPU_Percent.set(raw_cpu/100)
     dashboardCPUPerc.configure(text=f"{raw_cpu}% Usage")
+
+    raw_memory = psutil.virtual_memory()
+    Memory_Percent.set(raw_memory.percent/100)
+    dashboardMemoryPerc.configure(text=f"{raw_memory.percent}%")
+    dashboardMemoryDetail.configure(text=f"{round(raw_memory.used/1000000000, 2)}GB / {round(raw_memory.total/1000000000, 2)}GB in use")
 
     root.after(400, stat_loop)
 
@@ -88,6 +94,15 @@ dashboardMemoryFrame.grid(row=1, column=2, padx=10, pady=10, sticky="nsew")
 
 dashboardMemoryTitle = ctk.CTkLabel(dashboardMemoryFrame, text="Memory", font=ctk.CTkFont(size=20, weight="bold"))
 dashboardMemoryTitle.grid(row=0, padx=10, pady=10, sticky="ew")
+
+dashboardMemoryPerc = ctk.CTkLabel(dashboardMemoryFrame, text="Initialising...", font=ctk.CTkFont(size=16, weight="bold"))
+dashboardMemoryPerc.grid(row=1, padx=10, pady=10, sticky="ew")
+
+dashboardMemoryBar = ctk.CTkProgressBar(dashboardMemoryFrame, variable=Memory_Percent, mode="determinate", height=20)
+dashboardMemoryBar.grid(row=2, padx=10, pady=10, sticky="ew")
+
+dashboardMemoryDetail = ctk.CTkLabel(dashboardMemoryFrame, text="Initialising...", font=ctk.CTkFont(size=15, weight="normal"))
+dashboardMemoryDetail.grid(row=3, padx=10, sticky="ew")
 
 dashboardDiskFrame = ctk.CTkFrame(mainFrame, corner_radius=10, fg_color="#2A2A2C")
 dashboardDiskFrame.grid(row=1, column=3, padx=10, pady=10, sticky="nsew")
