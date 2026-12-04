@@ -1,7 +1,10 @@
 import customtkinter as ctk
+import psutil
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("dark-blue")
+
+#gui
 
 root = ctk.CTk()
 
@@ -13,6 +16,17 @@ sidebar.grid(row=0, column=0, padx=20, pady=20, sticky="nsew")
 
 mainFrame = ctk.CTkFrame(root, corner_radius=10, fg_color="#232325")
 mainFrame.grid(row=0, column=1, padx=20, pady=20, sticky="nsew")
+
+#funcs
+
+CPU_Percent = ctk.DoubleVar(value=0)
+
+def stat_loop():
+    raw_cpu = psutil.cpu_percent(interval=None)
+    CPU_Percent.set(raw_cpu/100)
+    dashboardCPUPerc.configure(text=f"{raw_cpu}% Usage")
+
+    root.after(400, stat_loop)
 
 #sidebar
 
@@ -45,14 +59,41 @@ dashboardTitle.grid(row=0, columnspan=4, padx=10, pady=10)
 dashboardCPUFrame = ctk.CTkFrame(mainFrame, corner_radius=10, fg_color="#2A2A2C")
 dashboardCPUFrame.grid(row=1, column=0, padx=10, pady=10, sticky="nsew")
 
+dashboardCPUTitle = ctk.CTkLabel(dashboardCPUFrame, text="CPU", font=ctk.CTkFont(size=20, weight="bold"))
+dashboardCPUTitle.grid(row=0, padx=10, pady=10, sticky="ew")
+
+dashboardCPUPerc = ctk.CTkLabel(dashboardCPUFrame, text="Initialising...", font=ctk.CTkFont(size=16, weight="bold"))
+dashboardCPUPerc.grid(row=1, padx=10, pady=10, sticky="ew")
+
+dashboardCPUBar = ctk.CTkProgressBar(dashboardCPUFrame, variable=CPU_Percent, mode="determinate", height=20)
+dashboardCPUBar.grid(row=2, padx=10, pady=10, sticky="ew")
+
+dashboardCPUCores = ctk.CTkLabel(dashboardCPUFrame, text="1 Core(s)", font=ctk.CTkFont(size=16, weight="bold"))
+dashboardCPUCores.grid(row=3, padx=10, pady=10, sticky="ew")
+dashboardCPUCores.configure(text=f"{psutil.cpu_count(logical=False)} Core(s)")
+
+dashboardCPUThreads = ctk.CTkLabel(dashboardCPUFrame, text="1 Core(s)", font=ctk.CTkFont(size=16, weight="bold"))
+dashboardCPUThreads.grid(row=4, padx=10, sticky="ew")
+dashboardCPUThreads.configure(text=f"{psutil.cpu_count(logical=True)} Thread(s)")
+
+
 dashboardGPUFrame = ctk.CTkFrame(mainFrame, corner_radius=10, fg_color="#2A2A2C")
 dashboardGPUFrame.grid(row=1, column=1, padx=10, pady=10, sticky="nsew")
+
+dashboardGPUTitle = ctk.CTkLabel(dashboardGPUFrame, text="GPU", font=ctk.CTkFont(size=20, weight="bold"))
+dashboardGPUTitle.grid(row=0, padx=10, pady=10, sticky="ew")
 
 dashboardMemoryFrame = ctk.CTkFrame(mainFrame, corner_radius=10, fg_color="#2A2A2C")
 dashboardMemoryFrame.grid(row=1, column=2, padx=10, pady=10, sticky="nsew")
 
+dashboardMemoryTitle = ctk.CTkLabel(dashboardMemoryFrame, text="Memory", font=ctk.CTkFont(size=20, weight="bold"))
+dashboardMemoryTitle.grid(row=0, padx=10, pady=10, sticky="ew")
+
 dashboardDiskFrame = ctk.CTkFrame(mainFrame, corner_radius=10, fg_color="#2A2A2C")
 dashboardDiskFrame.grid(row=1, column=3, padx=10, pady=10, sticky="nsew")
+
+dashboardDiskTitle = ctk.CTkLabel(dashboardDiskFrame, text="Disk", font=ctk.CTkFont(size=20, weight="bold"))
+dashboardDiskTitle.grid(row=0, padx=10, pady=10, sticky="ew")
 
 
 root.grid_columnconfigure(1, weight=1)
@@ -64,4 +105,17 @@ sidebar.grid_rowconfigure(6, weight=1)
 mainFrame.grid_columnconfigure((0, 1, 2, 3), weight=1)
 mainFrame.grid_rowconfigure(1, weight=1)
 
+dashboardCPUFrame.grid_propagate(False)
+dashboardCPUFrame.grid_columnconfigure(0, weight=1)
+
+dashboardGPUFrame.grid_propagate(False)
+dashboardGPUFrame.grid_columnconfigure(0, weight=1)
+
+dashboardMemoryFrame.grid_propagate(False)
+dashboardMemoryFrame.grid_columnconfigure(0, weight=1)
+
+dashboardDiskFrame.grid_propagate(False)
+dashboardDiskFrame.grid_columnconfigure(0, weight=1)
+
+stat_loop()
 root.mainloop()
