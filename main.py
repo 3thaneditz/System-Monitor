@@ -21,16 +21,43 @@ mainFrame.grid(row=0, column=1, padx=20, pady=20, sticky="nsew")
 
 CPU_Percent = ctk.DoubleVar(value=0)
 Memory_Percent = ctk.DoubleVar(value=0)
+Disk_Percent = ctk.DoubleVar(value=0)
+
+def percentColour(rawPercent):
+    # 0 = (0, 255, 0)
+    # 0.5 = (255, 255, 0)
+    # 1 = (255, 0, 0)
+    r = 0
+    g = 0
+
+    if rawPercent <= 0.5:
+        r = int(rawPercent * 510)
+        g = 255
+    else:
+        r = 255
+        g = int(255 - ((rawPercent - 0.5) * 510))
+
+    return f'#{r:02x}{g:02x}00'
+
 
 def stat_loop():
     raw_cpu = psutil.cpu_percent(interval=None)
     CPU_Percent.set(raw_cpu/100)
     dashboardCPUPerc.configure(text=f"{raw_cpu}% Usage")
+    dashboardCPUBar.configure(progress_color=percentColour(raw_cpu/100))
 
     raw_memory = psutil.virtual_memory()
     Memory_Percent.set(raw_memory.percent/100)
     dashboardMemoryPerc.configure(text=f"{raw_memory.percent}%")
     dashboardMemoryDetail.configure(text=f"{round(raw_memory.used/1000000000, 2)}GB / {round(raw_memory.total/1000000000, 2)}GB in use")
+    dashboardMemoryBar.configure(progress_color=percentColour(raw_memory.percent/100))
+
+    raw_disk = psutil.disk_usage('/')
+    Disk_Percent.set(raw_disk.percent/100)
+    dashboardDiskPerc.configure(text=f"{raw_disk.percent}%")
+    dashboardDiskDetail.configure(text=f"{round(raw_disk.used/1000000000, 2)}GB / {round(raw_disk.total/1000000000, 2)}GB in use")
+    dashboardDiskBar.configure(progress_color=percentColour(raw_disk.percent/100))
+
 
     root.after(400, stat_loop)
 
@@ -54,8 +81,11 @@ sidebarMemory.grid(row=4, padx=10, pady=10, sticky="ew")
 sidebarDisk = ctk.CTkButton(sidebar, text="Disk", font=ctk.CTkFont(size=18, weight="bold"), height=50)
 sidebarDisk.grid(row=5, padx=10, pady=10, sticky="ew")
 
+sidebarNetwork = ctk.CTkButton(sidebar, text="Network", font=ctk.CTkFont(size=18, weight="bold"), height=50)
+sidebarNetwork.grid(row=6, padx=10, pady=10, sticky="ew")
+
 sidebarSettings = ctk.CTkButton(sidebar, text="Settings", font=ctk.CTkFont(size=18, weight="bold"), height=50)
-sidebarSettings.grid(row=7, padx=10, pady=10, sticky="ew")
+sidebarSettings.grid(row=8, padx=10, pady=10, sticky="ew")
 
 # dashboard
 
@@ -110,12 +140,20 @@ dashboardDiskFrame.grid(row=1, column=3, padx=10, pady=10, sticky="nsew")
 dashboardDiskTitle = ctk.CTkLabel(dashboardDiskFrame, text="Disk", font=ctk.CTkFont(size=20, weight="bold"))
 dashboardDiskTitle.grid(row=0, padx=10, pady=10, sticky="ew")
 
+dashboardDiskPerc = ctk.CTkLabel(dashboardDiskFrame, text="Initialising...", font=ctk.CTkFont(size=16, weight="bold"))
+dashboardDiskPerc.grid(row=1, padx=10, pady=10, sticky="ew")
+
+dashboardDiskBar = ctk.CTkProgressBar(dashboardDiskFrame, variable=Disk_Percent, mode="determinate", height=20)
+dashboardDiskBar.grid(row=2, padx=10, pady=10, sticky="ew")
+
+dashboardDiskDetail = ctk.CTkLabel(dashboardDiskFrame, text="Initialising...", font=ctk.CTkFont(size=15, weight="normal"))
+dashboardDiskDetail.grid(row=3, padx=10, sticky="ew")
 
 root.grid_columnconfigure(1, weight=1)
 root.grid_rowconfigure(0, weight=1)
 
 sidebar.grid_columnconfigure(0, weight=1)
-sidebar.grid_rowconfigure(6, weight=1)
+sidebar.grid_rowconfigure(7, weight=1)
 
 mainFrame.grid_columnconfigure((0, 1, 2, 3), weight=1)
 mainFrame.grid_rowconfigure(1, weight=1)
