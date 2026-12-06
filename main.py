@@ -21,8 +21,7 @@ mainFrame.grid(row=0, column=1, padx=20, pady=20, sticky="nsew")
 
 CPU_Percent = ctk.DoubleVar(value=0)
 Memory_Percent = ctk.DoubleVar(value=0)
-Disk_Percent = ctk.DoubleVar(value=0)
-
+Disk_Percent = []
 def percentColour(rawPercent):
     # 0 = (0, 255, 0)
     # 0.5 = (255, 255, 0)
@@ -51,13 +50,6 @@ def stat_loop():
     dashboardMemoryPerc.configure(text=f"{raw_memory.percent}%")
     dashboardMemoryDetail.configure(text=f"{round(raw_memory.used/1000000000, 2)}GB / {round(raw_memory.total/1000000000, 2)}GB in use")
     dashboardMemoryBar.configure(progress_color=percentColour(raw_memory.percent/100))
-
-    raw_disk = psutil.disk_usage('/')
-    Disk_Percent.set(raw_disk.percent/100)
-    dashboardDiskPerc.configure(text=f"{raw_disk.percent}%")
-    dashboardDiskDetail.configure(text=f"{round(raw_disk.used/1000000000, 2)}GB / {round(raw_disk.total/1000000000, 2)}GB in use")
-    dashboardDiskBar.configure(progress_color=percentColour(raw_disk.percent/100))
-
 
     root.after(400, stat_loop)
 
@@ -134,9 +126,38 @@ dashboardMemoryBar.grid(row=2, padx=10, pady=10, sticky="ew")
 dashboardMemoryDetail = ctk.CTkLabel(dashboardMemoryFrame, text="Initialising...", font=ctk.CTkFont(size=15, weight="normal"))
 dashboardMemoryDetail.grid(row=3, padx=10, sticky="ew")
 
+#DISK
+
 dashboardDiskFrame = ctk.CTkFrame(mainFrame, corner_radius=10, fg_color="#2A2A2C")
 dashboardDiskFrame.grid(row=1, column=3, padx=10, pady=10, sticky="nsew")
 
+for i in range(len(psutil.disk_partitions())):
+    Disk_Percent.append(ctk.DoubleVar(value=0))
+
+    dashboardDiskInnerFrame = ctk.CTkFrame(dashboardDiskFrame)
+    dashboardDiskInnerFrame.grid(row=0, column=0, padx=10, pady=10, sticky="nsew")
+
+    dashboardDiskTitle = ctk.CTkLabel(dashboardDiskInnerFrame, text=f"Disk {i + 1}", font=ctk.CTkFont(size=20, weight="bold"))
+    dashboardDiskTitle.grid(row=0, padx=10, pady=10, sticky="ew")
+
+    dashboardDiskPerc = ctk.CTkLabel(dashboardDiskInnerFrame, text="Initialising...", font=ctk.CTkFont(size=16, weight="bold"))
+    dashboardDiskPerc.grid(row=1, padx=10, pady=10, sticky="ew")
+
+    dashboardDiskBar = ctk.CTkProgressBar(dashboardDiskInnerFrame, variable=Disk_Percent[i], mode="determinate", height=20)
+    dashboardDiskBar.grid(row=2, padx=10, pady=10, sticky="ew")
+
+    dashboardDiskDetail = ctk.CTkLabel(dashboardDiskInnerFrame, text="Initialising...", font=ctk.CTkFont(size=15, weight="normal"))
+    dashboardDiskDetail.grid(row=3, padx=10, sticky="ew")
+
+    raw_disk = psutil.disk_usage(psutil.disk_partitions()[i][1])
+    Disk_Percent[i].set(raw_disk.percent/100)
+    dashboardDiskPerc.configure(text=f"{raw_disk.percent}%")
+    dashboardDiskDetail.configure(text=f"{round(raw_disk.used/1000000000, 2)}GB / {round(raw_disk.total/1000000000, 2)}GB in use")
+    dashboardDiskBar.configure(progress_color=percentColour(raw_disk.percent/100))
+
+    dashboardDiskInnerFrame.grid_columnconfigure(0, weight=1)
+
+""""
 dashboardDiskTitle = ctk.CTkLabel(dashboardDiskFrame, text="Disk", font=ctk.CTkFont(size=20, weight="bold"))
 dashboardDiskTitle.grid(row=0, padx=10, pady=10, sticky="ew")
 
@@ -148,6 +169,7 @@ dashboardDiskBar.grid(row=2, padx=10, pady=10, sticky="ew")
 
 dashboardDiskDetail = ctk.CTkLabel(dashboardDiskFrame, text="Initialising...", font=ctk.CTkFont(size=15, weight="normal"))
 dashboardDiskDetail.grid(row=3, padx=10, sticky="ew")
+"""
 
 root.grid_columnconfigure(1, weight=1)
 root.grid_rowconfigure(0, weight=1)
@@ -169,6 +191,11 @@ dashboardMemoryFrame.grid_columnconfigure(0, weight=1)
 
 dashboardDiskFrame.grid_propagate(False)
 dashboardDiskFrame.grid_columnconfigure(0, weight=1)
+
+print(psutil.disk_partitions()[0][1])
+print(len(psutil.disk_partitions()))
+
+
 
 stat_loop()
 root.mainloop()
